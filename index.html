@@ -1,612 +1,578 @@
-!DOCTYPE html>
-html lang="en">
-head>
-  meta charset="UTF-8">
-  meta name="viewport" content="width=device-width, initial-scale=1.0">
-  title>Production Delay Prevention Checklisttitle>
-  style>
-    /* ── Reset & Base ── */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --navy: #0a1628;
-      --navy-light: #132240;
-      --navy-mid: #1a3060;
-      --cyan: #00d4ff;
-      --cyan-dim: #00a8cc;
-      --green: #00e676;
-      --green-dim: #00c853;
-      --white: #ffffff;
-      --gray-100: #f0f2f5;
-      --gray-200: #d1d5db;
-      --gray-300: #9ca3af;
-      --gray-400: #6b7280;
-      --gray-500: #374151;
-    }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: var(--navy);
-      color: var(--white);
-      line-height: 1.6;
-      overflow-x: hidden;
-    }
-    a { color: var(--cyan); text-decoration: none; transition: color 0.3s; }
-    a:hover { color: var(--green); }
-
-    /* ── Utility ── */
-    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
-    .section { padding: 80px 0; }
-    .section-title {
-      font-size: clamp(1.8rem, 4vw, 2.8rem);
-      font-weight: 800;
-      text-align: center;
-      margin-bottom: 16px;
-      background: linear-gradient(135deg, var(--cyan), var(--green));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-    .section-subtitle {
-      text-align: center;
-      color: var(--gray-300);
-      font-size: 1.1rem;
-      max-width: 700px;
-      margin: 0 auto 48px;
-    }
-    .btn {
-      display: inline-block;
-      padding: 14px 36px;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 1rem;
-      cursor: pointer;
-      border: none;
-      transition: all 0.3s;
-      text-align: center;
-    }
-    .btn-primary {
-      background: linear-gradient(135deg, var(--cyan), var(--cyan-dim));
-      color: var(--navy);
-    }
-    .btn-primary:hover {
-      background: linear-gradient(135deg, var(--green), var(--green-dim));
-      color: var(--navy);
-      transform: translateY(-2px);
-      box-shadow: 0 8px 30px rgba(0,212,255,0.3);
-    }
-    .btn-outline {
-      border: 2px solid var(--cyan);
-      color: var(--cyan);
-      background: transparent;
-    }
-    .btn-outline:hover {
-      background: var(--cyan);
-      color: var(--navy);
-    }
-
-    /* ── Navbar ── */
-    .navbar {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
-      background: rgba(10,22,40,0.95);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(0,212,255,0.15);
-      padding: 16px 0;
-    }
-    .navbar .container {
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .navbar-brand {
-      font-size: 1.4rem; font-weight: 800; color: var(--white);
-    }
-    .navbar-brand span { color: var(--cyan); }
-    .nav-links { display: flex; gap: 28px; list-style: none; }
-    .nav-links a { color: var(--gray-200); font-weight: 500; font-size: 0.95rem; }
-    .nav-links a:hover { color: var(--cyan); }
-    .hamburger { display: none; background: none; border: none; color: var(--white); font-size: 1.5rem; cursor: pointer; }
-
-    /* ── Hero ── */
-    .hero {
-      min-height: 100vh;
-      display: flex; align-items: center;
-      background:
-        radial-gradient(ellipse at 20% 50%, rgba(0,212,255,0.08) 0%, transparent 60%),
-        radial-gradient(ellipse at 80% 20%, rgba(0,230,118,0.06) 0%, transparent 50%),
-        var(--navy);
-      padding-top: 80px;
-      position: relative;
-      overflow: hidden;
-    }
-    .hero::before {
-      content: '';
-      position: absolute; top: -50%; right: -20%;
-      width: 800px; height: 800px;
-      background: radial-gradient(circle, rgba(0,212,255,0.05) 0%, transparent 70%);
-      border-radius: 50%;
-    }
-    .hero .container {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
-    }
-    .hero-content h1 {
-      font-size: clamp(2.2rem, 5vw, 3.5rem);
-      font-weight: 900; line-height: 1.15;
-      margin-bottom: 24px;
-      background: linear-gradient(135deg, var(--white) 30%, var(--cyan));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-    .hero-content p {
-      font-size: 1.15rem; color: var(--gray-300); margin-bottom: 36px; max-width: 520px;
-    }
-    .hero-buttons { display: flex; gap: 16px; flex-wrap: wrap; }
-    .hero-visual {
-      display: flex; justify-content: center; align-items: center;
-    }
-    .hero-card {
-      background: linear-gradient(145deg, var(--navy-light), var(--navy-mid));
-      border: 1px solid rgba(0,212,255,0.2);
-      border-radius: 16px; padding: 40px;
-      width: 100%; max-width: 440px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
-    }
-    .hero-card h3 { color: var(--cyan); margin-bottom: 16px; font-size: 1.2rem; }
-    .hero-card .check-item {
-      display: flex; align-items: center; gap: 12px;
-      padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
-      font-size: 0.95rem; color: var(--gray-200);
-    }
-    .hero-card .check-icon { color: var(--green); font-size: 1.1rem; flex-shrink: 0; }
-
-    /* ── Checklist Section ── */
-    .checklist-section { background: var(--navy-light); }
-    .checklist-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 24px;
-    }
-    .checklist-card {
-      background: linear-gradient(145deg, var(--navy), var(--navy-light));
-      border: 1px solid rgba(0,212,255,0.12);
-      border-radius: 14px; padding: 32px;
-      transition: transform 0.3s, box-shadow 0.3s;
-    }
-    .checklist-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 40px rgba(0,212,255,0.1);
-      border-color: rgba(0,212,255,0.3);
-    }
-    .checklist-card h3 {
-      font-size: 1.25rem; margin-bottom: 8px; color: var(--cyan);
-      display: flex; align-items: center; gap: 10px;
-    }
-    .checklist-card h3 .card-icon { font-size: 1.4rem; }
-    .checklist-card .card-count {
-      font-size: 0.75rem; background: rgba(0,212,255,0.15);
-      color: var(--cyan); padding: 2px 10px; border-radius: 20px; font-weight: 600;
-    }
-    .checklist-card p { color: var(--gray-300); font-size: 0.92rem; margin-bottom: 16px; }
-    .checklist-card ul { list-style: none; padding: 0; }
-    .checklist-card li {
-      padding: 6px 0; font-size: 0.9rem; color: var(--gray-200);
-      display: flex; align-items: flex-start; gap: 8px;
-    }
-    .checklist-card li::before {
-      content: '☐'; color: var(--cyan); font-weight: 700; flex-shrink: 0; margin-top: 1px;
-    }
-
-    /* ── AI Section ── */
-    .ai-section {
-      background:
-        radial-gradient(ellipse at 50% 0%, rgba(0,230,118,0.06) 0%, transparent 60%),
-        var(--navy);
-    }
-    .ai-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 24px;
-    }
-    .ai-card {
-      text-align: center;
-      background: linear-gradient(145deg, var(--navy-light), var(--navy-mid));
-      border: 1px solid rgba(0,230,118,0.15);
-      border-radius: 14px; padding: 36px 24px;
-      transition: transform 0.3s, border-color 0.3s;
-    }
-    .ai-card:hover {
-      transform: translateY(-4px);
-      border-color: var(--green);
-    }
-    .ai-card .ai-icon {
-      font-size: 2.4rem; margin-bottom: 16px;
-    }
-    .ai-card h3 {
-      font-size: 1.05rem; margin-bottom: 8px; color: var(--green);
-    }
-    .ai-card p { font-size: 0.88rem; color: var(--gray-300); }
-
-    /* ── CTA Section ── */
-    .cta-section {
-      background: linear-gradient(135deg, var(--navy-mid), var(--navy-light));
-      text-align: center;
-      border-top: 1px solid rgba(0,212,255,0.1);
-      border-bottom: 1px solid rgba(0,212,255,0.1);
-    }
-    .cta-section h2 {
-      font-size: clamp(1.6rem, 3.5vw, 2.4rem);
-      font-weight: 800; margin-bottom: 16px;
-    }
-    .cta-section p {
-      color: var(--gray-300); font-size: 1.1rem; margin-bottom: 32px; max-width: 600px; margin-left: auto; margin-right: auto;
-    }
-    .cta-badge {
-      display: inline-block;
-      background: rgba(0,230,118,0.15);
-      color: var(--green);
-      padding: 6px 20px; border-radius: 20px;
-      font-weight: 600; font-size: 0.9rem;
-      margin-bottom: 20px;
-    }
-
-    /* ── Lead Form ── */
-    .form-section { background: var(--navy-light); }
-    .form-wrapper {
-      max-width: 640px; margin: 0 auto;
-      background: linear-gradient(145deg, var(--navy), var(--navy-mid));
-      border: 1px solid rgba(0,212,255,0.15);
-      border-radius: 16px; padding: 40px;
-    }
-    .form-group { margin-bottom: 20px; }
-    .form-group label {
-      display: block; margin-bottom: 6px;
-      font-weight: 600; font-size: 0.9rem; color: var(--gray-200);
-    }
-    .form-group label .required { color: var(--green); }
-    .form-group input,
-    .form-group select,
-    .form-group textarea {
-      width: 100%; padding: 12px 16px;
-      background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 8px; color: var(--white);
-      font-size: 0.95rem; font-family: inherit;
-      transition: border-color 0.3s;
-    }
-    .form-group input:focus,
-    .form-group select:focus,
-    .form-group textarea:focus {
-      outline: none;
-      border-color: var(--cyan);
-      box-shadow: 0 0 0 3px rgba(0,212,255,0.1);
-    }
-    .form-group input::placeholder,
-    .form-group textarea::placeholder { color: var(--gray-400); }
-    .form-group select { cursor: pointer; }
-    .form-group select option { background: var(--navy); color: var(--white); }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    .consent-group {
-      display: flex; align-items: flex-start; gap: 10px;
-      padding: 16px; background: rgba(0,230,118,0.06);
-      border: 1px solid rgba(0,230,118,0.15);
-      border-radius: 10px;
-    }
-    .consent-group input[type="checkbox"] {
-      width: 18px; height: 18px; margin-top: 2px;
-      accent-color: var(--green); cursor: pointer; flex-shrink: 0;
-    }
-    .consent-group label {
-      font-size: 0.85rem; color: var(--gray-300); font-weight: 400; line-height: 1.5;
-    }
-    .form-note {
-      text-align: center; margin-top: 16px;
-      font-size: 0.82rem; color: var(--gray-400);
-      font-style: italic;
-    }
-
-    /* ── Footer ── */
-    .footer {
-      background: var(--navy);
-      border-top: 1px solid rgba(0,212,255,0.1);
-      padding: 40px 0 24px;
-      text-align: center;
-    }
-    .footer p { color: var(--gray-400); font-size: 0.88rem; }
-    .footer-links { margin-bottom: 16px; }
-    .footer-links a { color: var(--gray-300); font-size: 0.88rem; margin: 0 12px; }
-    .footer-links a:hover { color: var(--cyan); }
-
-    /* ── Responsive ── */
-    @media (max-width: 768px) {
-      .hero .container { grid-template-columns: 1fr; text-align: center; }
-      .hero-content p { margin-left: auto; margin-right: auto; }
-      .hero-buttons { justify-content: center; }
-      .hero-card { margin: 0 auto; }
-      .nav-links { display: none; }
-      .hamburger { display: block; }
-      .form-row { grid-template-columns: 1fr; }
-      .checklist-grid { grid-template-columns: 1fr; }
-    }
-  style>
-head>
-body>
-
-  /* ── Navbar ── */
-  nav class="navbar">
-    div class="container">
-      div class="navbar-brand">ProductionDelay
-      span>Preventionspan>div>
-      ul class="nav-links">
-        lia href="#checklist">Checklistlil>
-        lia href="#ai">AI Automationlil>
-        lia href="#assessment">Free Assessmentlil>
-        lia href="#contact">Contactlil>
-      ul>
-      button class="hamburger" aria-label="Toggle menu" onclick="document.querySelector('.nav-links').style.display = document.querySelector('.nav-links').style.display === 'flex' ? 'none' : 'flex'" type="button"">☰button>
-    div>
-  nav>
-
-  /* ── Hero ── */
-  section class="hero">
-    div class="container">
-      div class="hero-content">
-        h1>STOP PRODUCTION DELAYS
-        BEFORE THEY COST
-        YOU MONEYh1>
-        p>Your step-by-step Production Delay Prevention Checklist helps small
-        and medium manufacturing businesses identify, track, and eliminate
-        the root causes of downtime — before they impact your bottom line.
-        p>
-        div class="hero-buttons">
-          a href="#checklist" class="btn btn-primary"">Download the Checklista>
-          a href="#assessment" class="btn btn-outline"">Free AI Assessmenta>
-        div>
-      div>
-      div class="hero-visual">
-        div class="hero-card">
-          h3>What You'll Coverh3>
-          div class="check-item">
-            span class="check-icon">✓span> Inventory &amp; Raw Materialssp>
-          div>
-          div class="check-item">
-            span class="check-icon">✓span> Machine Maintenance &amp; Sparesp>
-          div>
-          div class="check-item">
-            span class="check-icon">✓span> Workforce &amp; Production Planningp>
-          div>
-          div class="check-item">
-            span class="check-icon">✓span> Order Tracking &amp; Deliveryp>
-          div>
-          div class="check-item">
-            span class="check-icon">✓span> Reporting &amp; Communicationp>
-          div>
-        div>
-      div>
-    div>
-  section>
-
-  /* ── Checklist ── */
-  section id="checklist" class="section checklist-section">
-    div class="container">
-      h2 class="section-title">The 15-Point Production Delay Prevention Checklisth2>
-      p class="section-subtitle">
-        Five critical areas. Fifteen actionable checkpoints. Use this as your
-        weekly review or monthly audit to catch delays before they escalate.
-      p>
-      div class="checklist-grid">
-
-        div class="checklist-card">
-          h3>
-            span class="card-icon">📦span>
-            1. Inventory &amp; Raw Materials
-            span class="card-count">3 Pointspan>
-          h3>
-          p>Never run out of what matters. Audit these three areas every week.
-          p>
-          ul>
-            li>Track raw material safety stock levels and reorder triggerslil>
-            li>Validate supplier lead times against current production scheduleslil>
-            li>Conduct monthly quality checks on incoming stocklil>
-          ul>
-        div>
-
-        div class="checklist-card">
-          h3>
-            span class="card-icon">⚙️span>
-            2. Machine Maintenance &amp; Spares
-            span class="card-count">3 Pointspan>
-          h3>
-          p>Unplanned downtime costs 5–10x more than planned maintenance.
-          p>
-          ul>
-            li>Maintain an up-to-date preventive maintenance calendar for all critical equipipl>
-            li>Keep critical spare parts inventory on-site and track usage rateslil>
-            li>Log every breakdown with root-cause analysis and corrective actionlil>
-          ul>
-        div>
-
-        div class="checklist-card">
-          h3>
-            span class="card-icon">👥span>
-            3. Workforce &amp; Production Planning
-            span class="card-count">3 Pointspan>
-          h3>
-          p>Your people are your production engine. Keep them aligned and prepared.
-          p>
-          ul>
-            li>Confirm daily shift schedules, cross-training coverage, and absence planlil>
-            li>Review weekly production targets against available capacity and skillslil>
-            li>Hold brief daily stand-ups to align on priorities and bottleneckslil>
-          ul>
-        div>
-
-        div class="checklist-card">
-          h3>
-            span class="card-icon">🚚span>
-            4. Order Tracking &amp; Delivery
-            span class="card-count">3 Pointspan>
-          h3>
-          p>Visibility into every order prevents missed deadlines and unhappy customers.
-          p>
-          ul>
-            li>Track every order from confirmation through dispatch with clear status updateslil>
-            li>Monitor on-time delivery rate and escalate any at-risk shipmentslil>
-            li>Confirm customer receiving and gather feedback within 48 hours of deliverylil>
-          ul>
-        div>
-
-        div class="checklist-card">
-          h3>
-            span class="card-icon">📊span>
-            5. Reporting &amp; Communication
-            span class="card-count">3 Pointspan>
-          h3>
-          p>Data-driven decisions prevent costly guesswork in operations.
-          p>
-          ul>
-            li>Generate daily production reports with output, downtime, and defect ratestol>
-            li>Review KPI dashboards weekly and act on trends, not just individual dayslil>
-            li>Communicate production updates to sales, warehouse, and leadership dailylil>
-          ul>
-        div>
-
-      div>
-    div>
-  section>
-
-  /* ── AI Automation ── */
-  section id="ai" class="section ai-section">
-    div class="container">
-      h2 class="section-title">AI Automation Opportunitiesh2>
-      p class="section-subtitle">
-        Modern tools can automate the repetitive tasks that drain your team's
-        time. Here's where AI delivers the fastest return.
-      p>
-      div class="ai-grid">
-        div class="ai-card">
-          div class="ai-icon">📉div>
-          h3>Low-Stock Alertsp>
-          p>AI monitors inventory in real time and triggers reorder alerts before stock runs out.
-        div>
-        div class="ai-card">
-          div class="ai-icon">🔧div>
-          h3>Maintenance Reminderp>
-          p>Predictive maintenance schedules AI-generated work orders based on usage patterns.
-        div>
-        div class="ai-card">
-          div class="ai-icon">🚨div>
-          h3>Delay Notificationsp>
-          p>AI flags potential delays from multiple data sources before they become problems.
-        div>
-        div class="ai-card">
-          div class="ai-icon">📋div>
-          h3>AI Report Generationp>
-          p>Automated daily and weekly production reports compiled from system data.
-        div>
-        div class="ai-card">
-          div class="ai-icon">📦div>
-          h3>Order Tracking Automationp>
-          p>AI tracks order status across systems and notifies stakeholders automatically.
-        div>
-      div>
-    div>
-  section>
-
-  /* ── CTA / Free Assessment ── */
-  section id="assessment" class="section cta-section">
-    div class="container">
-      span class="cta-badge">FREE ASSESSMENTspan>
-      h2>Get a Free AI Automation Assessmenth2>
-      p>
-        We'll identify up to 3 processes in your operation that are ready
-        for AI automation — and show you the ROI potential.
-      p>
-      a href="#contact" class="btn btn-primary"">Book My Free Assessmenta>
-    div>
-  section>
-
-  /* ── Lead Form ── */
-  section id="contact" class="section form-section">
-    div class="container">
-      h2 class="section-title">Get in Touchh2>
-      p class="section-subtitle">
-        Fill out the form below to request your free AI automation assessment.
-      p>
-      div class="form-wrapper">
-        form id="lead-form" onsubmit="return false;">
-          div class="form-group">
-            label for="name">Full Name (required)label>
-            input type="text" id="name" name="name" placeholder="e.g. Rajesh Kumar" required>
-          div>
-          div class="form-group">
-            label for="email">Business Email (required)label>
-            input type="email" id="email" name="email" placeholder="you@company.com" required>
-          div>
-          div class="form-row">
-            div class="form-group">
-              label for="phone">Phone / WhatsApplabel>
-              input type="tel" id="phone" name="phone" placeholder="+91 98765 43210">
-            div>
-            div class="form-group">
-              label for="company">Company Name (required)label>
-              input type="text" id="company" name="company" placeholder="Your company name" required>
-            div>
-          div>
-          div class="form-group">
-            label for="industry">Industry (required)label>
-            select id="industry" name="industry" required>
-              option value="">Select your industryoption>
-              option value="automotive">Automotive &amp; Componentsoption>
-              option value="electronics">Electronics &amp; Electricaloption>
-              option value="food">Food &amp; Beverageoption>
-              option value="pharma">Pharmaceuticals &amp; Healthcareoption>
-              option value="textile">Textile &amp; Garmentsoption>
-              option value="chemicals">Chemicals &amp; Materialsoption>
-              option value="metals">Metals &amp; Metal Processingoption>
-              option value="plastics">Plastics &amp; Packagingoption>
-              option value="other">Otheroption>
-            select>
-          div>
-          div class="form-group">
-            div class="consent-group">
-              input type="checkbox" id="consent" name="consent" required>
-              label for="consent">
-                I consent to being contacted regarding an AI automation assessment.
-                My personal data will be used solely for this purpose and will not
-                be shared with third parties without my explicit consent. I understand
-                I can withdraw consent at any time.
-              label>
-            div>
-          div>
-          div class="form-note">
-            ⚠️ This form does not submit data to a server. To enable real lead collection,
-            connect a backend, CRM (e.g. HubSpot, Zoho), or email service before going live.
-          div>
-          p style="margin-top:24px;text-align:center;">
-            a href="mailto:contact@yourdomain.com?subject=AI%20Automation%20Assessment%20Request" class="btn btn-primary"">
-              Send Request via Emaila>
-          p>
-        form>
-      div>
-    div>
-  section>
-
-  /* ── Footer ── */
-  footer class="footer">
-    div class="container">
-      div class="footer-links">
-        a href="#checklist">Checklista>
-        a href="#ai">AI Automationa>
-        a href="#contact">Contacta>
-      div>
-      p>
-        © 2026 Production Delay Prevention Checklist. All rights reserved.
-        Built for small and medium manufacturing businesses.
-      p>
-      p style="margin-top:8px;">
-        This site is for informational purposes. No testimonials, statistics, or
-        customer logos are presented. Consult your team before implementing any process changes.
-      p>
-    div>
-  footer>
-
-body>
-html>
+&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;meta name="description" content="A 15-point Production Delay Prevention Checklist for small and medium manufacturing businesses. Identify and eliminate root causes of downtime before they impact your bottom line."&gt;
+  &lt;meta property="og:title" content="Production Delay Prevention Checklist"&gt;
+  &lt;meta property="og:description" content="A 15-point Production Delay Prevention Checklist for small and medium manufacturing businesses. Identify and eliminate root causes of downtime."&gt;
+  &lt;meta property="og:type" content="website"&gt;
+  &lt;meta name="twitter:card" content="summary_large_image"&gt;
+  &lt;meta name="twitter:title" content="Production Delay Prevention Checklist"&gt;
+  &lt;meta name="twitter:description" content="A 15-point Production Delay Prevention Checklist for small and medium manufacturing businesses."&gt;
+  &lt;title&gt;Production Delay Prevention Checklist&lt;/title&gt;
+  &lt;style&gt;
+/* ── Reset &amp; Base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+--navy: #0a1628;
+--navy-light: #132240;
+--navy-mid: #1a3060;
+--cyan: #00d4ff;
+--cyan-dim: #00a8cc;
+--green: #00e676;
+--green-dim: #00c853;
+--white: #ffffff;
+--gray-100: #f0f2f5;
+--gray-200: #d1d5db;
+--gray-300: #9ca3af;
+--gray-400: #6b7280;
+--gray-500: #374151;
+}
+html { scroll-behavior: smooth; }
+body {
+font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+background: var(--navy);
+color: var(--white);
+line-height: 1.6;
+overflow-x: hidden;
+}
+a { color: var(--cyan); text-decoration: none; transition: color 0.3s; }
+a:hover { color: var(--green); }
+/* ── Utility ── */
+.container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+.section { padding: 80px 0; }
+.section-title {
+font-size: clamp(1.8rem, 4vw, 2.8rem);
+font-weight: 800;
+text-align: center;
+margin-bottom: 16px;
+background: linear-gradient(135deg, var(--cyan), var(--green));
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+background-clip: text;
+}
+.section-subtitle {
+text-align: center;
+color: var(--gray-300);
+font-size: 1.1rem;
+max-width: 700px;
+margin: 0 auto 48px;
+}
+.btn {
+display: inline-block;
+padding: 14px 36px;
+border-radius: 8px;
+font-weight: 700;
+font-size: 1rem;
+cursor: pointer;
+border: none;
+transition: all 0.3s;
+text-align: center;
+}
+.btn-primary {
+background: linear-gradient(135deg, var(--cyan), var(--cyan-dim));
+color: var(--navy);
+}
+.btn-primary:hover {
+background: linear-gradient(135deg, var(--green), var(--green-dim));
+color: var(--navy);
+transform: translateY(-2px);
+box-shadow: 0 8px 30px rgba(0,212,255,0.3);
+}
+.btn-outline {
+border: 2px solid var(--cyan);
+color: var(--cyan);
+background: transparent;
+}
+.btn-outline:hover {
+background: var(--cyan);
+color: var(--navy);
+}
+/* ── Navbar ── */
+.navbar {
+position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+background: rgba(10,22,40,0.95);
+backdrop-filter: blur(12px);
+border-bottom: 1px solid rgba(0,212,255,0.15);
+padding: 16px 0;
+}
+.navbar .container {
+display: flex; justify-content: space-between; align-items: center;
+}
+.navbar-brand {
+font-size: 1.4rem; font-weight: 800; color: var(--white);
+}
+.navbar-brand span { color: var(--cyan); }
+.nav-links { display: flex; gap: 28px; list-style: none; }
+.nav-links a { color: var(--gray-200); font-weight: 500; font-size: 0.95rem; }
+.nav-links a:hover { color: var(--cyan); }
+.hamburger { display: none; background: none; border: none; color: var(--white); font-size: 1.5rem; cursor: pointer; }
+/* ── Hero ── */
+.hero {
+min-height: 100vh;
+display: flex; align-items: center;
+background:
+radial-gradient(ellipse at 20% 50%, rgba(0,212,255,0.08) 0%, transparent 60%),
+radial-gradient(ellipse at 80% 20%, rgba(0,230,118,0.06) 0%, transparent 50%),
+var(--navy);
+padding-top: 80px;
+position: relative;
+overflow: hidden;
+}
+.hero::before {
+content: '';
+position: absolute; top: -50%; right: -20%;
+width: 800px; height: 800px;
+background: radial-gradient(circle, rgba(0,212,255,0.05) 0%, transparent 70%);
+border-radius: 50%;
+}
+.hero .container {
+display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+}
+.hero-content h1 {
+font-size: clamp(2.2rem, 5vw, 3.5rem);
+font-weight: 900; line-height: 1.15;
+margin-bottom: 24px;
+background: linear-gradient(135deg, var(--white) 30%, var(--cyan));
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+background-clip: text;
+}
+.hero-content p {
+font-size: 1.15rem; color: var(--gray-300); margin-bottom: 36px; max-width: 520px;
+}
+.hero-buttons { display: flex; gap: 16px; flex-wrap: wrap; }
+.hero-visual {
+display: flex; justify-content: center; align-items: center;
+}
+.hero-card {
+background: linear-gradient(145deg, var(--navy-light), var(--navy-mid));
+border: 1px solid rgba(0,212,255,0.2);
+border-radius: 16px; padding: 40px;
+width: 100%; max-width: 440px;
+box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+.hero-card h3 { color: var(--cyan); margin-bottom: 16px; font-size: 1.2rem; }
+.hero-card .check-item {
+display: flex; align-items: center; gap: 12px;
+padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+font-size: 0.95rem; color: var(--gray-200);
+}
+.hero-card .check-icon { color: var(--green); font-size: 1.1rem; flex-shrink: 0; }
+/* ── Checklist Section ── */
+.checklist-section { background: var(--navy-light); }
+.checklist-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+gap: 24px;
+}
+.checklist-card {
+background: linear-gradient(145deg, var(--navy), var(--navy-light));
+border: 1px solid rgba(0,212,255,0.12);
+border-radius: 14px; padding: 32px;
+transition: transform 0.3s, box-shadow 0.3s;
+}
+.checklist-card:hover {
+transform: translateY(-4px);
+box-shadow: 0 12px 40px rgba(0,212,255,0.1);
+border-color: rgba(0,212,255,0.3);
+}
+.checklist-card h3 {
+font-size: 1.25rem; margin-bottom: 8px; color: var(--cyan);
+display: flex; align-items: center; gap: 10px;
+}
+.checklist-card h3 .card-icon { font-size: 1.4rem; }
+.checklist-card .card-count {
+font-size: 0.75rem; background: rgba(0,212,255,0.15);
+color: var(--cyan); padding: 2px 10px; border-radius: 20px; font-weight: 600;
+}
+.checklist-card p { color: var(--gray-300); font-size: 0.92rem; margin-bottom: 16px; }
+.checklist-card ul { list-style: none; padding: 0; }
+.checklist-card li {
+padding: 6px 0; font-size: 0.9rem; color: var(--gray-200);
+display: flex; align-items: flex-start; gap: 8px;
+}
+.checklist-card li::before {
+content: '☐'; color: var(--cyan); font-weight: 700; flex-shrink: 0; margin-top: 1px;
+}
+/* ── AI Section ── */
+.ai-section {
+background:
+radial-gradient(ellipse at 50% 0%, rgba(0,230,118,0.06) 0%, transparent 60%),
+var(--navy);
+}
+.ai-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+gap: 24px;
+}
+.ai-card {
+text-align: center;
+background: linear-gradient(145deg, var(--navy-light), var(--navy-mid));
+border: 1px solid rgba(0,230,118,0.15);
+border-radius: 14px; padding: 36px 24px;
+transition: transform 0.3s, border-color 0.3s;
+}
+.ai-card:hover {
+transform: translateY(-4px);
+border-color: var(--green);
+}
+.ai-card .ai-icon {
+font-size: 2.4rem; margin-bottom: 16px;
+}
+.ai-card h3 {
+font-size: 1.05rem; margin-bottom: 8px; color: var(--green);
+}
+.ai-card p { font-size: 0.88rem; color: var(--gray-300); }
+/* ── CTA Section ── */
+.cta-section {
+background: linear-gradient(135deg, var(--navy-mid), var(--navy-light));
+text-align: center;
+border-top: 1px solid rgba(0,212,255,0.1);
+border-bottom: 1px solid rgba(0,212,255,0.1);
+}
+.cta-section h2 {
+font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+font-weight: 800; margin-bottom: 16px;
+}
+.cta-section p {
+color: var(--gray-300); font-size: 1.1rem; margin-bottom: 32px; max-width: 600px; margin-left: auto; margin-right: auto;
+}
+.cta-badge {
+display: inline-block;
+background: rgba(0,230,118,0.15);
+color: var(--green);
+padding: 6px 20px; border-radius: 20px;
+font-weight: 600; font-size: 0.9rem;
+margin-bottom: 20px;
+}
+/* ── Lead Form ── */
+.form-section { background: var(--navy-light); }
+.form-wrapper {
+max-width: 640px; margin: 0 auto;
+background: linear-gradient(145deg, var(--navy), var(--navy-mid));
+border: 1px solid rgba(0,212,255,0.15);
+border-radius: 16px; padding: 40px;
+}
+.form-group { margin-bottom: 20px; }
+.form-group label {
+display: block; margin-bottom: 6px;
+font-weight: 600; font-size: 0.9rem; color: var(--gray-200);
+}
+.form-group label .required { color: var(--green); }
+.form-group input,
+.form-group select,
+.form-group textarea {
+width: 100%; padding: 12px 16px;
+background: rgba(255,255,255,0.05);
+border: 1px solid rgba(255,255,255,0.12);
+border-radius: 8px; color: var(--white);
+font-size: 0.95rem; font-family: inherit;
+transition: border-color 0.3s;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+outline: none;
+border-color: var(--cyan);
+box-shadow: 0 0 0 3px rgba(0,212,255,0.1);
+}
+.form-group input::placeholder,
+.form-group textarea::placeholder { color: var(--gray-400); }
+.form-group select { cursor: pointer; }
+.form-group select option { background: var(--navy); color: var(--white); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.consent-group {
+display: flex; align-items: flex-start; gap: 10px;
+padding: 16px; background: rgba(0,230,118,0.06);
+border: 1px solid rgba(0,230,118,0.15);
+border-radius: 10px;
+}
+.consent-group input[type="checkbox"] {
+width: 18px; height: 18px; margin-top: 2px;
+accent-color: var(--green); cursor: pointer; flex-shrink: 0;
+}
+.consent-group label {
+font-size: 0.85rem; color: var(--gray-300); font-weight: 400; line-height: 1.5;
+}
+.form-note {
+text-align: center; margin-top: 16px;
+font-size: 0.82rem; color: var(--gray-400);
+font-style: italic;
+}
+/* ── Footer ── */
+.footer {
+background: var(--navy);
+border-top: 1px solid rgba(0,212,255,0.1);
+padding: 40px 0 24px;
+text-align: center;
+}
+.footer p { color: var(--gray-400); font-size: 0.88rem; }
+.footer-links { margin-bottom: 16px; }
+.footer-links a { color: var(--gray-300); font-size: 0.88rem; margin: 0 12px; }
+.footer-links a:hover { color: var(--cyan); }
+/* ── Responsive ── */
+@media (max-width: 768px) {
+.hero .container { grid-template-columns: 1fr; text-align: center; }
+.hero-content p { margin-left: auto; margin-right: auto; }
+.hero-buttons { justify-content: center; }
+.hero-card { margin: 0 auto; }
+.nav-links { display: none; }
+.hamburger { display: block; }
+.form-row { grid-template-columns: 1fr; }
+.checklist-grid { grid-template-columns: 1fr; }
+}
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;!-- ── Navbar ── --&gt;
+&lt;nav class="navbar"&gt;
+&lt;div class="container"&gt;
+&lt;div class="navbar-brand"&gt;ProductionDelay&lt;span&gt;Preven&lt;/span&gt;tion&lt;/div&gt;
+&lt;ul class="nav-links"&gt;
+&lt;li&gt;&lt;a href="#checklist"&gt;Checklist&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="#ai"&gt;AI Automation&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="#assessment"&gt;Free Assessment&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="#contact"&gt;Contact&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;button class="hamburger" aria-label="Toggle menu" onclick="document.querySelector('.nav-links').style.display = document.querySelector('.nav-links').style.display === 'flex' ? 'none' : 'flex'" type="button"&gt;☰&lt;/button&gt;
+&lt;/div&gt;
+&lt;/nav&gt;
+&lt;!-- ── Hero ── --&gt;
+&lt;section class="hero"&gt;
+&lt;div class="container"&gt;
+&lt;div class="hero-content"&gt;
+&lt;h1&gt;STOP PRODUCTION DELAYS BEFORE THEY COST YOU MONEY&lt;/h1&gt;
+&lt;p&gt;Your step-by-step Production Delay Prevention Checklist helps small and medium manufacturing businesses identify, track, and eliminate the root causes of downtime — before they impact your bottom line.&lt;/p&gt;
+&lt;div class="hero-buttons"&gt;
+&lt;a href="#checklist" class="btn btn-primary"&gt;View the Checklist&lt;/a&gt;
+&lt;a href="#assessment" class="btn btn-outline"&gt;Free AI Assessment&lt;/a&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="hero-visual"&gt;
+&lt;div class="hero-card"&gt;
+&lt;h3&gt;What You'll Cover&lt;/h3&gt;
+&lt;div class="check-item"&gt;
+&lt;span class="check-icon"&gt;✓&lt;/span&gt;Inventory &amp;amp; Raw Materials
+&lt;/div&gt;
+&lt;div class="check-item"&gt;
+&lt;span class="check-icon"&gt;✓&lt;/span&gt;Machine Maintenance &amp;amp; Spares
+&lt;/div&gt;
+&lt;div class="check-item"&gt;
+&lt;span class="check-icon"&gt;✓&lt;/span&gt;Workforce &amp;amp; Production Planning
+&lt;/div&gt;
+&lt;div class="check-item"&gt;
+&lt;span class="check-icon"&gt;✓&lt;/span&gt;Order Tracking &amp;amp; Delivery
+&lt;/div&gt;
+&lt;div class="check-item"&gt;
+&lt;span class="check-icon"&gt;✓&lt;/span&gt;Reporting &amp;amp; Communication
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/section&gt;
+&lt;!-- ── Checklist ── --&gt;
+&lt;section id="checklist" class="section checklist-section"&gt;
+&lt;div class="container"&gt;
+&lt;h2 class="section-title"&gt;The 15-Point Production Delay Prevention Checklist&lt;/h2&gt;
+&lt;p class="section-subtitle"&gt;
+Five critical areas. Fifteen actionable checkpoints. Use this as your
+weekly review or monthly audit to catch delays before they escalate.
+&lt;/p&gt;
+&lt;div class="checklist-grid"&gt;
+&lt;div class="checklist-card"&gt;
+&lt;h3&gt;
+&lt;span&gt;📦&lt;/span&gt;
+1. Inventory &amp;amp; Raw Materials
+&lt;span class="card-count"&gt;3 Points&lt;/span&gt;
+&lt;/h3&gt;
+&lt;p&gt;Never run out of what matters. Audit these three areas every week.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Track raw material safety stock levels and reorder triggers&lt;/li&gt;
+&lt;li&gt;Validate supplier lead times against current production schedules&lt;/li&gt;
+&lt;li&gt;Conduct monthly quality checks on incoming stock&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+&lt;div class="checklist-card"&gt;
+&lt;h3&gt;
+&lt;span&gt;⚙️&lt;/span&gt;
+2. Machine Maintenance &amp;amp; Spares
+&lt;span class="card-count"&gt;3 Points&lt;/span&gt;
+&lt;/h3&gt;
+&lt;p&gt;Unplanned downtime costs 5–10x more than planned maintenance.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Maintain an up-to-date preventive maintenance calendar for all critical equipment&lt;/li&gt;
+&lt;li&gt;Keep critical spare parts inventory on-site and track usage rates&lt;/li&gt;
+&lt;li&gt;Log every breakdown with root-cause analysis and corrective action&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+&lt;div class="checklist-card"&gt;
+&lt;h3&gt;
+&lt;span&gt;👥&lt;/span&gt;
+3. Workforce &amp;amp; Production Planning
+&lt;span class="card-count"&gt;3 Points&lt;/span&gt;
+&lt;/h3&gt;
+&lt;p&gt;Your people are your production engine. Keep them aligned and prepared.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Confirm daily shift schedules, cross-training coverage, and absence plan&lt;/li&gt;
+&lt;li&gt;Review weekly production targets against available capacity and skills&lt;/li&gt;
+&lt;li&gt;Hold brief daily stand-ups to align on priorities and bottlenecks&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+&lt;div class="checklist-card"&gt;
+&lt;h3&gt;
+&lt;span&gt;🚚&lt;/span&gt;
+4. Order Tracking &amp;amp; Delivery
+&lt;span class="card-count"&gt;3 Points&lt;/span&gt;
+&lt;/h3&gt;
+&lt;p&gt;Visibility into every order prevents missed deadlines and unhappy customers.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Track every order from confirmation through dispatch with clear status updates&lt;/li&gt;
+&lt;li&gt;Monitor on-time delivery rate and escalate any at-risk shipments&lt;/li&gt;
+&lt;li&gt;Confirm customer receiving and gather feedback within 48 hours of delivery&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+&lt;div class="checklist-card"&gt;
+&lt;h3&gt;
+&lt;span&gt;📊&lt;/span&gt;
+5. Reporting &amp;amp; Communication
+&lt;span class="card-count"&gt;3 Points&lt;/span&gt;
+&lt;/h3&gt;
+&lt;p&gt;Data-driven decisions prevent costly guesswork in operations.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Generate daily production reports with output, downtime, and defect rates&lt;/li&gt;
+&lt;li&gt;Review KPI dashboards weekly and act on trends, not just individual days&lt;/li&gt;
+&lt;li&gt;Communicate production updates to sales, warehouse, and leadership daily&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/section&gt;
+&lt;!-- ── AI Automation ── --&gt;
+&lt;section id="ai" class="section ai-section"&gt;
+&lt;div class="container"&gt;
+&lt;h2 class="section-title"&gt;AI Automation Opportunities&lt;/h2&gt;
+&lt;p class="section-subtitle"&gt;
+Modern tools can automate the repetitive tasks that drain your team's
+time. Here's where AI delivers the fastest return.
+&lt;/p&gt;
+&lt;div class="ai-grid"&gt;
+&lt;div class="ai-card"&gt;
+&lt;div class="ai-icon"&gt;📉&lt;/div&gt;
+&lt;h3&gt;Low-Stock Alerts&lt;/h3&gt;
+&lt;p&gt;AI monitors inventory in real time and triggers reorder alerts before stock runs out.&lt;/p&gt;
+&lt;/div&gt;
+&lt;div class="ai-card"&gt;
+&lt;div class="ai-icon"&gt;🔧&lt;/div&gt;
+&lt;h3&gt;Maintenance Reminder&lt;/h3&gt;
+&lt;p&gt;Predictive maintenance schedules AI-generated work orders based on usage patterns.&lt;/p&gt;
+&lt;/div&gt;
+&lt;div class="ai-card"&gt;
+&lt;div class="ai-icon"&gt;🚨&lt;/div&gt;
+&lt;h3&gt;Delay Notifications&lt;/h3&gt;
+&lt;p&gt;AI flags potential delays from multiple data sources before they become problems.&lt;/p&gt;
+&lt;/div&gt;
+&lt;div class="ai-card"&gt;
+&lt;div class="ai-icon"&gt;📋&lt;/div&gt;
+&lt;h3&gt;AI Report Generation&lt;/h3&gt;
+&lt;p&gt;Automated daily and weekly production reports compiled from system data.&lt;/p&gt;
+&lt;/div&gt;
+&lt;div class="ai-card"&gt;
+&lt;div class="ai-icon"&gt;📦&lt;/div&gt;
+&lt;h3&gt;Order Tracking Automation&lt;/h3&gt;
+&lt;p&gt;AI tracks order status across systems and notifies stakeholders automatically.&lt;/p&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/section&gt;
+&lt;!-- ── CTA / Free Assessment ── --&gt;
+&lt;section id="assessment" class="section cta-section"&gt;
+&lt;div class="container"&gt;
+&lt;span class="cta-badge"&gt;FREE ASSESSMENT&lt;/span&gt;
+&lt;h2&gt;Get a Free AI Automation Assessment&lt;/h2&gt;
+&lt;p&gt;
+We'll identify up to 3 processes in your operation that are ready
+for AI automation — and show you the ROI potential.
+&lt;/p&gt;
+&lt;a href="#contact" class="btn btn-primary"&gt;Book My Free Assessment&lt;/a&gt;
+&lt;/div&gt;
+&lt;/section&gt;
+&lt;!-- ── Lead Form (Preview/Demo) ── --&gt;
+&lt;section id="contact" class="section form-section"&gt;
+&lt;div class="container"&gt;
+&lt;h2 class="section-title"&gt;Get in Touch&lt;/h2&gt;
+&lt;p class="section-subtitle"&gt;
+This is a preview/demo form. No data is submitted or collected. To enable real lead collection, connect a backend, CRM, or email service.
+&lt;/p&gt;
+&lt;div class="form-wrapper"&gt;
+&lt;form id="lead-form" onsubmit="return false;"&gt;
+&lt;div class="form-group"&gt;
+&lt;label for="name"&gt;Full Name (required)&lt;/label&gt;
+&lt;input type="text" id="name" name="name" placeholder="e.g. Rajesh Kumar" required&gt;
+&lt;/div&gt;
+&lt;div class="form-group"&gt;
+&lt;label for="email"&gt;Business Email (required)&lt;/label&gt;
+&lt;input type="email" id="email" name="email" placeholder="you@company.com" required&gt;
+&lt;/div&gt;
+&lt;div class="form-row"&gt;
+&lt;div class="form-group"&gt;
+&lt;label for="phone"&gt;Phone / WhatsApp&lt;/label&gt;
+&lt;input type="tel" id="phone" name="phone" placeholder="+91 98765 43210"&gt;
+&lt;/div&gt;
+&lt;div class="form-group"&gt;
+&lt;label for="company"&gt;Company Name (required)&lt;/label&gt;
+&lt;input type="text" id="company" name="company" placeholder="Your company name" required&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="form-group"&gt;
+&lt;label for="industry"&gt;Industry (required)&lt;/label&gt;
+&lt;select id="industry" name="industry" required&gt;
+&lt;option value=""&gt;Select your industry&lt;/option&gt;
+&lt;option value="automotive"&gt;Automotive &amp;amp; Components&lt;/option&gt;
+&lt;option value="electronics"&gt;Electronics &amp;amp; Electrical&lt;/option&gt;
+&lt;option value="food"&gt;Food &amp;amp; Beverage&lt;/option&gt;
+&lt;option value="pharma"&gt;Pharmaceuticals &amp;amp; Healthcare&lt;/option&gt;
+&lt;option value="textile"&gt;Textile &amp;amp; Garments&lt;/option&gt;
+&lt;option value="chemicals"&gt;Chemicals &amp;amp; Materials&lt;/option&gt;
+&lt;option value="metals"&gt;Metals &amp;amp; Metal Processing&lt;/option&gt;
+&lt;option value="plastics"&gt;Plastics &amp;amp; Packaging&lt;/option&gt;
+&lt;option value="other"&gt;Other&lt;/option&gt;
+&lt;/select&gt;
+&lt;/div&gt;
+&lt;div class="form-group"&gt;
+&lt;div class="consent-group"&gt;
+&lt;input type="checkbox" id="consent" name="consent" required&gt;
+&lt;label for="consent"&gt;
+I understand this form is a preview/demo and does not submit data to any server.
+No personal data is collected or stored.
+&lt;/label&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="form-note"&gt;
+⚠️ This form is a demo/preview only. No data is submitted, collected, or stored. To enable real lead collection, connect a backend, CRM (e.g. HubSpot, Zoho), or email service before going live.
+&lt;/div&gt;
+&lt;/form&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/section&gt;
+&lt;!-- ── Footer ── --&gt;
+&lt;footer class="footer"&gt;
+&lt;div class="container"&gt;
+&lt;div class="footer-links"&gt;
+&lt;a href="#checklist"&gt;Checklist&lt;/a&gt;
+&lt;a href="#ai"&gt;AI Automation&lt;/a&gt;
+&lt;a href="#contact"&gt;Contact&lt;/a&gt;
+&lt;/div&gt;
+&lt;p&gt;
+© 2026 Production Delay Prevention Checklist. All rights reserved.
+Built for small and medium manufacturing businesses.
+&lt;/p&gt;
+&lt;p style="margin-top:8px;"&gt;
+This site is for informational purposes. No testimonials, statistics, or
+customer logos are presented. Consult your team before implementing any process changes.
+&lt;/p&gt;
+&lt;/div&gt;
+&lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;
